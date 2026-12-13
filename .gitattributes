@@ -1,2 +1,3 @@
 Hardware/Libraries/** linguist-vendored
 *.html linguist-vendored
+*.asc linguist-detectable=false
