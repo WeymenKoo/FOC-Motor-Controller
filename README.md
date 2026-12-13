@@ -31,7 +31,7 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 | [`Hardware/Project Outputs/BOM/For_Upload_FoC_Motor_Controller_Rev1_BoM.csv`](Hardware/Project%20Outputs/BOM/For_Upload_FoC_Motor_Controller_Rev1_BoM.csv) | BOM (JLCPCB upload) |
 | [`Hardware/Project Outputs/Assembly/FoC_Motor_Controller_Rev1_positions.csv`](Hardware/Project%20Outputs/Assembly/FoC_Motor_Controller_Rev1_positions.csv) | Pick-and-place |
 | [`Hardware/FoC Motor Controller.kicad_pro`](Hardware/) | KiCad 10 project (local libraries in `Hardware/Libraries/`) |
-| [`Testing/`](Testing/) | LTspice decks, raw scope captures |
+| [`Testing/`](Testing/) | LTspice decks, raw scope captures, bench scripts (Python, written by Claude) |
 
 ## Status
 
