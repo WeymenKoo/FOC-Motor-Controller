@@ -51,3 +51,5 @@ Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
 <p align="center">
   <img src="Documentation/images/layout_stack.jpg" width="100%" alt="Exploded view of the six copper layers">
 </p>
+
+<p align="center"><sub>Rendered from the KiCad board files. Not AI-generated.</sub></p>
