@@ -1,6 +1,8 @@
 # FoC Motor Controller · Rev 1
 
-Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 layers, 12S bus, CAN-FD, on-board encoder.
+Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 layers, designed for a 12S bus, with CAN-FD and an on-board encoder.
+
+**Measured / not tested:** measured at 30 V and 10 A DC in one phase, sensorless, 3,000 rpm unloaded (22 Nov 2026). Not tested: 12S bus, 10 A RMS, shaft load, encoder, CAN-FD.
 
 <p align="center">
   <img src="Documentation/images/photo_rev1_boards.jpg" width="640" alt="Two Rev 1 boards from the first JLCPCB run">
@@ -8,7 +10,7 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 
 | | |
 |---|---|
-| Bus | 12S lithium pack: 44.4 V nominal, 50.4 V full. Continuous limit 51 V (TVS stand-off) |
+| Bus | 12S lithium pack: 44.4 V nominal, 50.4 V full (design, tested to 30 V). Continuous limit 51 V (TVS stand-off). Absolute max 65 V (DRV8323, LMR36520); the TVS breaks down at ≥ 56.7 V and clamps at up to 82.4 V, above that (Rev 2 fix) |
 | Phase current | 10 A RMS continuous, 14 A peak (design target, not yet reached) |
 | MCU | STM32G431RB, 170 MHz Cortex-M4F |
 | Gate driver | TI DRV8323S (SPI, 3 integrated current-sense amplifiers) |
@@ -19,7 +21,7 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 | DC link | 3 × 100 µF / 100 V aluminium electrolytic + 9 × 4.7 µF / 100 V X7R next to the FETs |
 | Power tree | SMCJ51CA TVS → LMR36520 buck to 5 V → TLV75733 LDO to 3.3 V (analog shares the digital 3.3 V) |
 | Board | 70 × 70 mm, 6 layers, KiCad 10, fabricated and assembled by JLCPCB |
-| Firmware | Written by Claude (Anthropic). Private repo |
+| Code | Firmware, FOCLINK GUI and bench scripts written by Claude (Anthropic). Hardware, test plan, bench work and safety limits by me. Firmware in a private repo |
 
 ## Files
 
@@ -47,6 +49,10 @@ Rev 1 built and bench-tested at 30 V / 10 A DC per phase (22 Nov 2026). Not test
 | Sensorless starts | 50 / 50 |
 
 Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
+
+## Licence
+
+Hardware design files (`Hardware/`, `Documentation/`): [CERN-OHL-S-2.0](LICENSE). Scripts in `Testing/`: [MIT](LICENSE-MIT).
 
 <p align="center">
   <img src="Documentation/images/layout_stack.jpg" width="100%" alt="Exploded view of the six copper layers">
