@@ -21,7 +21,7 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 | DC link | 3 × 100 µF / 100 V aluminium electrolytic + 9 × 4.7 µF / 100 V X7R next to the FETs |
 | Power tree | SMCJ51CA TVS → LMR36520 buck to 5 V → TLV75733 LDO to 3.3 V (analog shares the digital 3.3 V) |
 | Board | 70 × 70 mm, 6 layers, KiCad 10, fabricated and assembled by JLCPCB |
-| Code | Firmware, FOCLINK GUI and bench scripts written by Claude (Anthropic); hardware, bench work and limits by me. Firmware in a private repo |
+| Code | Firmware, FOCLINK GUI and bench scripts written by Claude (Anthropic). Hardware, test plan, bench work and safety limits by me. Firmware in a private repo |
 
 ## Files
 
@@ -49,6 +49,10 @@ Rev 1 built and bench-tested at 30 V / 10 A DC per phase (22 Nov 2026). Not test
 | Sensorless starts | 50 / 50 |
 
 Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
+
+## Licence
+
+Hardware design files (`Hardware/`, `Documentation/`): [CERN-OHL-S-2.0](LICENSE). Scripts in `Testing/`: [MIT](LICENSE-MIT).
 
 <p align="center">
   <img src="Documentation/images/layout_stack.jpg" width="100%" alt="Exploded view of the six copper layers">
