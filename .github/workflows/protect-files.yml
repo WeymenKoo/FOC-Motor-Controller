@@ -1,0 +1,49 @@
+# Fails when a commit deletes or renames away a test or design file.
+# To delete one on purpose, put [allow-delete] in the commit message (push) or the PR title.
+name: protect test and design files
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  no-lost-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for deleted protected files
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMIT_MSGS: ${{ join(github.event.commits.*.message, ' ') }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$BASE...$HEAD"; text="$PR_TITLE"
+          else
+            if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
+            range="$BEFORE..$AFTER"; text="$COMMIT_MSGS"
+          fi
+          # Protected: all hardware design files, all test data and scripts, the bench report, released PDFs.
+          lost=$(git diff --name-only --diff-filter=DR "$range" \
+            | grep -E '^(Hardware/|Testing/|BENCH\.md$|Documentation/[^/]+\.pdf$)' || true)
+          if [ -z "$lost" ]; then echo "No protected files deleted."; exit 0; fi
+          echo "These protected files were deleted or renamed:"
+          echo "$lost"
+          if printf '%s' "$text" | grep -qF '[allow-delete]'; then
+            echo "[allow-delete] found: allowed."; exit 0
+          fi
+          echo "::error::Test or design files deleted. Restore them, or add [allow-delete] to the commit message / PR title if this is deliberate."
+          exit 1

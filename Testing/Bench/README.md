@@ -9,6 +9,8 @@ or spinning unloaded without the encoder.
 | [`BENCH.md`](../../BENCH.md) | The full bench report: circuit, methods, measured specification, 15 test cases with labelled scope captures, findings, Rev 2 list |
 | [`FOC_Motor_Controller_Sim_and_Bench_Results.pdf`](../../Documentation/FOC_Motor_Controller_Sim_and_Bench_Results.pdf) | The early tests (October): three LTspice decks against scope captures, 17 slides |
 | [`PROBE_MAP.png`](PROBE_MAP.png) ([PDF](PROBE_MAP.pdf)) | Top view with every test point and usable ground pad |
+| [`CHAR_LOG.md`](CHAR_LOG.md) | Lab notebook: every run with its conditions and numbers, including failed and repeated ones |
+| [`CHARACTERIZATION_PLAN.md`](CHARACTERIZATION_PLAN.md) | The test plan written before the session, with the energy tiers |
 | [`plots/`](plots/) | Python plots used in the report: supply, UART and thermocouple logs, and the undershoot summary |
 
 ## Raw data
