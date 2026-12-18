@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor intuition bench</title>
+<meta name="claude:search" content="A minimal notebook-style interactive lesson on the permanent-magnet synchronous motor (PMSM, brushless motor). Page one builds the three-phase physics: rotating magnetic field, back-EMF, torque, the per-phase circuit and phasor diagram, the dq motor model, motor constants and the voltage and current limit circles. Page two compares six-step commutation, open-loop drive and field-oriented control with Clarke and Park transforms, a current-loop simulation and space-vector PWM. Monochrome with thin line plots, monospace equations, one offline HTML file.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#1f1f1f,#e6e6e6);--mute:light-dark(#777,#999);--rule:light-dark(#e4e4e4,#2c2c2c);--box:light-dark(#f7f7f7,#191919);--acc:light-dark(#2563eb,#6ea0ff);--bad:light-dark(#c0392b,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.m,pre,output,nav,.n,.ref,svg text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 16px;font-size:13px}
+nav div{max-width:760px;margin:0 auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav button{border:0;background:none;color:var(--mute);font:inherit;padding:14px 10px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+nav #play{margin-left:auto}
+main{padding:0 16px 80px}
+.page{max-width:760px;margin:0 auto}
+h1{font-size:24px;line-height:1.2;font-weight:600;margin:44px 0 10px}
+h2{font-size:17px;line-height:1.3;font-weight:600;margin:0 0 8px}
+.n{color:var(--mute);font-weight:400;font-size:13px;margin-right:6px}
+p{margin:0 0 12px}
+.lede{color:var(--mute)}
+a{color:var(--acc)}
+.cell{padding:34px 0 8px;border-top:1px solid var(--rule);margin-top:30px}
+pre{margin:14px 0;padding:12px 14px;background:var(--box);border-radius:4px;font-size:13px;line-height:1.7;overflow-x:auto}
+pre.o{background:none;border-left:2px solid var(--rule);border-radius:0;padding:2px 0 2px 14px;color:var(--ink);white-space:pre-wrap}
+pre.o b{font-weight:600;color:var(--acc)}pre.o i{font-style:normal;color:var(--bad)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px 26px;margin:14px 0 6px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.sl output{color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;height:28px;accent-color:var(--ink);margin:0}
+.split{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:600px){.split{grid-template-columns:minmax(0,1fr)}.split>svg:first-child{max-width:280px;margin:0 auto}}
+svg{display:block;width:100%}
+svg text{font-size:13px;fill:var(--mute)}
+.w{color:var(--mute);font-size:14px;border-left:2px solid var(--rule);padding-left:12px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:560px;margin:10px 0}.duo figure{margin:0}.duo figcaption,.cap{font-size:13px;color:var(--mute);text-align:center}
+.mv{max-width:280px;margin:0 auto}
+.ref{font-size:13px;color:var(--mute);margin-top:10px}
+.wide{overflow-x:auto}.wide svg{min-width:640px}
+button.t{font:13px ui-monospace,Menlo,monospace;min-height:44px;min-width:64px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button.t[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select{font:13px ui-monospace,Menlo,monospace;width:100%;min-height:44px;padding:8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-weight:400}
+th{color:var(--mute);font-size:13px}
+.tw{overflow-x:auto}.tw table{min-width:560px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:0 12px;align-items:center;font-size:13px;margin:8px 0}
+.bar small{grid-column:2;color:var(--mute);font-size:13px}
+.track{position:relative;height:8px;background:var(--box)}
+.track i{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--ink)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}.fill.over{background:var(--bad)}.fill.acc{background:var(--acc)}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar small{grid-column:1}}
+details{border-top:1px solid var(--rule);padding:10px 0}
+summary{cursor:pointer;min-height:26px}
+details p{margin:8px 0 0;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><div>
+<button id="t0" aria-pressed="true">1 physics</button><button id="t1">2 control</button>
+<button id="play" aria-label="Play or pause the rotation">❚❚ pause</button>
+</div></nav>
+<main>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page" id="p0">
+<h1>The permanent-magnet synchronous motor</h1>
+<p class="lede">A brushless motor is a PMSM: three stator windings and a rotor of permanent magnets. This page builds its model one step at a time, from the rotating field to the dq equations a motor controller actually uses. Each cell has the equation, a few sliders and the result. Values carry from cell to cell.</p>
+<p class="lede">The first five cells follow Chapman, <i>Electric Machinery Fundamentals</i>, chapters 4 to 6. Chapman's synchronous machine has a wound field fed by DC and a stator on a fixed-frequency grid. A PMSM changes two things: magnets replace the field winding, so the field cannot be adjusted, and an inverter replaces the grid, so frequency and voltage can.</p>
+
+<details style="margin-top:18px"><summary>Symbols used on this page</summary><p>θ (theta): an angle. ω (omega): how fast an angle changes, in radians per second. One turn is 2π radians, so 1000 rpm is about 105 rad/s.<br>I: current in amps. V and E: voltages. R: resistance. L: inductance, a coil's reluctance to let its current change.<br>λ (lambda): flux linkage, how much of the magnets' field threads through a winding.<br>τ (tau): torque, the twisting force on the shaft, in newton-metres.<br>d/dt: "rate of change of". Subscripts a, b, c are the three windings; e means electrical, m means mechanical.</p></details>
+
+<section class="cell"><h2><span class="n">[1]</span>Three currents make one rotating field</h2>
+<p>The three windings sit 120° apart around the stator. Each makes a field along its own axis, proportional to its current. Feed them three sinusoids 120° apart in time and the three fields add up to a single vector of constant length that rotates.</p>
+<pre>i_a = I·cos(θ)      i_b = I·cos(θ − 120°)      i_c = I·cos(θ + 120°)
+B_net = 1.5 · B_M ∠ θ</pre>
+<div class="ctl"><div class="sl" data-k="th"></div><div class="sl" data-k="I"></div></div>
+<p class="w">In words: all three currents are the same wave, each delayed by a third of a cycle. θ says how far through the cycle we are.</p>
+<div class="split"><svg id="v11" class="mv"></svg><svg id="c11" height="200"></svg></div>
+<pre class="o" id="o11"></pre>
+<p>The drawing is the motor seen end-on, with the rotor taken out. Each winding has two sides in the stator: a dot is current coming toward you, a cross is current going away, and darker means more current. Watch the dark patch travel around the ring. The blue arrow is the combined magnetic field. Its length never changes. Nothing in the stator moves, yet the field turns.</p>
+<p class="ref">Chapman §4.2, the rotating magnetic field.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[2]</span>The rotor follows the field exactly</h2>
+<p>The magnets lock to the rotating field, so the shaft turns in step with the electrical frequency. A rotor with more magnet pairs turns a fraction of a turn per electrical cycle. Angles and speeds measured in the electrical cycle are called electrical; multiply mechanical ones by the number of pole pairs.</p>
+<pre>n = 120 · f_e / P          θ_e = pp · θ_m          ω_e = pp · ω_m          (P = 2·pp poles)</pre>
+<p class="w">In words: n is shaft speed in rpm, f_e is how many electrical cycles happen per second, and pp counts the north-south magnet pairs on the rotor.</p>
+<div class="ctl"><div class="sl" data-k="rpm"></div><div class="sl" data-k="pp"></div></div>
+<div class="duo"><figure><svg id="v12a"></svg><figcaption>electrical cycle</figcaption></figure><figure><svg id="v12b"></svg><figcaption>the shaft</figcaption></figure></div>
+<pre class="o" id="o12"></pre>
+<p>The left hand goes round once per electrical cycle. The rotor on the right moves on by one magnet pair in that time. With 7 pairs the electronics run 7 times faster than the shaft.</p>
+<p class="ref">Chapman §4.2 and §5.2. "Synchronous" means this lock: there is no slip.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[3]</span>Spinning magnets induce a voltage in each winding</h2>
+<p>As the rotor turns, the magnet flux linking each winding rises and falls sinusoidally. Faraday's law turns that changing flux into a voltage: the back-EMF. Its amplitude is the flux linkage λ_m times the electrical speed. λ_m is the one number that describes how strongly the magnets couple to the winding.</p>
+<pre>λ_a = λ_m·cos(θ_e)
+e_a = dλ_a/dt = −ω_e·λ_m·sin(θ_e)          |E| = ω_e · λ_m</pre>
+<div class="ctl"><div class="sl" data-k="rpm"></div><div class="sl" data-k="lam"></div></div>
+<p class="w">In words: voltage is how fast the flux through a coil is changing. The flux changes fastest while the boundary between N and S sweeps past the coil, so the voltage peaks just when the flux passes through zero.</p>
+<div class="split"><svg id="v13" class="mv"></svg><div><div id="b13"></div><svg id="c13" height="170"></svg></div></div>
+<pre class="o" id="o13"></pre>
+<p>In Chapman's notation this is the internal generated voltage E_A = K·φ·ω. With magnets the flux φ is fixed, so E_A depends on speed alone. The hobby rating KV is this relation read backwards: rpm per volt of line-to-line back-EMF.</p>
+<p class="ref">Chapman §4.4 and §5.3.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[4]</span>Torque is the power that back-EMF absorbs</h2>
+<p>Each phase takes electrical power e·i from the driver. That power is not lost: it leaves through the shaft as torque times speed. Each phase pulses, but three pulses 120° apart add to a constant. That is why a three-phase motor is smooth.</p>
+<pre>τ · ω_m = e_a·i_a + e_b·i_b + e_c·i_c = 1.5 · E · I · cos(φ)
+τ = 1.5 · pp · λ_m · I · cos(φ)</pre>
+<div class="ctl"><div class="sl" data-k="I"></div><div class="sl" data-k="phi"></div></div>
+<p class="w">In words: power in (volts times amps, added over three phases) equals power out (torque times speed). Divide both sides by speed and torque comes out proportional to current.</p>
+<div class="split"><svg id="v14" class="mv"></svg><svg id="c14" height="210"></svg></div>
+<pre class="o" id="o14"></pre>
+<p>In the drawing the rotor magnet is held with its north pole pointing right, and the blue arrow is the stator's field. Two magnets pull hardest sideways when they are at right angles, and not at all when lined up. The curved arrow outside is the torque. Move φ to swing the stator field away from 90° and watch the torque shrink while the current stays the same.</p>
+<p>φ is the angle between each phase current and its back-EMF. At φ = 0 every amp makes torque. This is the same statement as Chapman's τ = k·B_R × B_S: torque is greatest when the stator field leads the rotor field by 90°.</p>
+<p class="ref">Chapman §4.5, induced torque in an AC machine.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[5]</span>One phase as a circuit: resistor, inductor, back-EMF</h2>
+<p>Each phase is a winding resistance R and inductance L in series with its back-EMF. The driver's voltage must cover all three. Drawn as phasors, the three voltages add head to tail.</p>
+<svg viewBox="0 0 520 110" style="max-width:520px" aria-label="Per-phase equivalent circuit">
+<g fill="none" stroke="var(--ink)" stroke-width="1.2"><circle cx="50" cy="55" r="18"/><path d="M50 37V20H150M190 20H260M300 20H420V37M420 73V92H50V73"/><rect x="150" y="10" width="40" height="20"/><path d="M260 20q5-14 10 0q5-14 10 0q5-14 10 0q5-14 10 0"/><circle cx="420" cy="55" r="18"/></g>
+<text x="50" y="59" text-anchor="middle">V</text><text x="170" y="48" text-anchor="middle">R</text><text x="280" y="48" text-anchor="middle">L</text><text x="420" y="59" text-anchor="middle">E</text><text x="225" y="14" text-anchor="middle">I →</text><text x="78" y="59">driver</text><text x="448" y="59">ω_e·λ_m</text></svg>
+<pre>V = E + R·I + j·ω_e·L·I</pre>
+<div class="ctl"><div class="sl" data-k="rpm"></div><div class="sl" data-k="I"></div><div class="sl" data-k="phi"></div><div class="sl" data-k="Vbus"></div></div>
+<p class="w">In words: the driver's voltage is spent three ways. Most goes to oppose the back-EMF. A little pushes current through the resistance. The j marks the inductance part as a quarter-cycle out of step with the current, so the three add like sides of a triangle, not end to end.</p>
+<div id="b15" style="margin:16px 0"></div>
+<div class="split"><svg id="v15"></svg><pre class="o" id="o15"></pre></div>
+<p>The bars show each part as a share of what the inverter can supply. The diagram shows the same three voltages as arrows added tip to tail. The dashed circle is the largest phase voltage the inverter can make, V_bus/√3. Raise the speed and E grows until V touches the circle: the motor is out of voltage. At standstill E is zero and only the small R·I remains.</p>
+<p class="ref">Chapman §5.4 and §6.1, with X_S = ω_e·L and motor sign convention. Chapman fixes the frequency and varies E_A with field current. Here E_A is fixed by the magnets and the frequency varies.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[6]</span>The dq model: stand on the rotor and the sinusoids become constants</h2>
+<p>Viewed from the stator, every quantity is a sinusoid. Viewed from a frame that rotates with the rotor, the same quantities are constant. The d axis points along the rotor magnet and the q axis is 90° electrical ahead of it. This is the motor model that simulation and control use.</p>
+<pre>v_d = R·i_d + L_d·di_d/dt − ω_e·L_q·i_q
+v_q = R·i_q + L_q·di_q/dt + ω_e·(L_d·i_d + λ_m)
+τ   = 1.5 · pp · ( λ_m·i_q + (L_d − L_q)·i_d·i_q )
+J·dω_m/dt = τ − τ_load</pre>
+<p class="w">In words. Line 1: voltage along the magnet = resistance drop + inductor reacting to change − a voltage induced by the other axis's current. Line 2: the same for the axis at right angles, plus the back-EMF. Line 3: torque is K_t times i_q (the bracket's second part is zero for this kind of motor). Line 4: Newton's law for rotation: spare torque accelerates the rotor.</p>
+<div class="duo"><figure><svg id="v16a"></svg><figcaption>standing on the stator: everything rotates</figcaption></figure><figure><svg id="v16b"></svg><figcaption>riding on the rotor: nothing moves</figcaption></figure></div>
+<div class="ctl"><div class="sl" data-k="I"></div><div class="sl" data-k="phi"></div><div class="sl" data-k="rpm"></div><div class="sl" data-k="L"></div></div>
+<pre class="o" id="o16"></pre>
+<p>Both drawings show the same motor at the same instant. On the left the magnet and the field arrow spin, and each coil's current rises and falls. On the right you ride with the magnet: it points along d, the field arrow sits still on q, and the stator slides past instead. Two steady numbers, i_d and i_q, now describe the currents.</p>
+<p>Read the equations term by term. R·i is the copper drop. L·di/dt only matters while current is changing. ω_e·λ_m is the back-EMF, and it appears only on the q axis. The two ω_e·L·i terms are each axis's current inducing a voltage on the other: cross-coupling. For magnets on the rotor surface L_d = L_q, so the second torque term vanishes and torque is proportional to i_q alone. This is the phasor diagram of cell 5 written as two scalar equations.</p>
+<p class="ref">Not in Chapman. See Krause, <i>Analysis of Electric Machinery</i>, or TI application report BPRA073.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[7]</span>One physical constant, several names</h2>
+<p>Datasheets describe the same λ_m in different units. Resistance then says how much heat a given torque costs.</p>
+<pre>K_t = 1.5 · pp · λ_m                      torque per peak phase amp
+K_V = 60 / (2π · √3 · pp · λ_m)           rpm per volt, line-to-line peak
+K_t · K_V = 8.27
+K_m = K_t / √(1.5 · R)                    P_copper = 1.5·R·I² = (τ / K_m)²</pre>
+<div class="ctl"><div class="sl" data-k="lam"></div><div class="sl" data-k="pp"></div><div class="sl" data-k="R"></div></div>
+<pre class="o" id="o17"></pre>
+<p>Rewinding with more turns raises λ_m in proportion and R with its square, so K_t rises, K_V falls and K_m does not move. Turns trade amps for volts. Only more copper, more magnet or more radius buys torque per watt.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[8]</span>Two circles set the limits</h2>
+<p>Plot current as a point in the i_d, i_q plane. The inverter's current rating is a circle around the origin. Its voltage limit is a second circle, centred at −λ_m/L on the d axis, that shrinks as speed rises. The motor can only operate where the two overlap.</p>
+<pre>i_d² + i_q² ≤ I_max²
+(i_d + λ_m/L)² + i_q² ≤ ( V_max / (ω_e·L) )²          V_max = V_bus/√3,  R neglected</pre>
+<p class="w">In words. Line 1: stay inside the inverter's amp rating. Line 2: do not ask for more volts than the battery can give. The faster the motor spins, the more of the voltage back-EMF takes, and the smaller the second circle gets.</p>
+<div class="ctl"><div class="sl" data-k="rpm"></div><div class="sl" data-k="Vbus"></div><div class="sl" data-k="Imax"></div></div>
+<svg id="v18"></svg>
+<svg id="c18" height="220"></svg>
+<pre class="o" id="o18"></pre>
+<p>The black circle is the current limit. The blue shaded area is where there is enough voltage. Drag the speed up to about 14,000 rpm and watch the blue edge sweep in from the right.</p>
+<p>At low speed the voltage circle is huge and only current limits torque: the flat top of the torque-speed curve. Near no-load speed the voltage circle closes in on the origin and torque collapses. The dashed curve uses negative i_d to reach inside the shrinking circle. That is field weakening: spending current to cancel some magnet flux and gain speed.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[9]</span>Sources</h2>
+<p>Stephen Chapman, <i>Electric Machinery Fundamentals</i>, 4th ed.: §4.1 to §4.5 for the loop, rotating field, induced voltage and torque; §5.4 and §6.1 to §6.2 for the equivalent circuit, phasor diagram and pull-out torque; §10.6 for brushless DC motors.</p>
+<p>Paul Krause et al., <i>Analysis of Electric Machinery and Drive Systems</i>, for the dq transformation. Duane Hanselman, <i>Brushless Permanent Magnet Motor Design</i>, for where λ_m and R come from. James Mevey, <i>Sensorless Field Oriented Control of Brushless Permanent Magnet Synchronous Motors</i> (Kansas State MS thesis, 2009), for the constants and their √3 traps.</p>
+<p class="lede">Assumptions on this page: sinusoidal back-EMF, no saturation, no iron loss, L_d = L_q, balanced phases. Currents and voltages are peak phase values.</p>
+</section>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page" id="p1" hidden>
+<h1>Driving it: six-step, open-loop and field-oriented control</h1>
+<p class="lede">Page 1 said torque is greatest when the stator field leads the rotor by 90° electrical. A controller's whole job is to keep it there using six transistors. The three methods below differ in how well they know where the rotor is.</p>
+
+<section class="cell"><h2><span class="n">[1]</span>The inverter can only make eight voltages</h2>
+<p>Each phase is connected through a half-bridge to either the positive rail or the negative rail. Three legs give eight combinations. Six of them push a voltage vector in one of six directions 60° apart, and two (all high, all low) give zero. Everything else is made by switching between these quickly.</p>
+<div class="ctl" style="grid-template-columns:repeat(3,auto);justify-content:start;gap:8px"><button class="t" id="sa"></button><button class="t" id="sb"></button><button class="t" id="sc"></button></div>
+<div class="split"><svg id="v21"></svg><svg id="inv" viewBox="0 0 330 200" aria-label="Three-phase inverter schematic"></svg></div>
+<pre class="o" id="o21"></pre>
+<p class="ref">Chapman §3.6, three-phase voltage source and PWM inverters.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[2]</span>Six-step: jump the field 60° at a time</h2>
+<p>The simplest drive energises two phases at a time and uses three Hall sensors to tell which 60° sector the rotor is in. When the rotor crosses into the next sector, the stator field jumps ahead by 60°. The angle between them swings between 120° and 60° instead of holding 90°.</p>
+<pre>τ = K_t · I · sin(δ)          δ swings 120° → 60° every sector</pre>
+<div class="ctl"><div class="sl" data-k="th"></div></div>
+<p class="w">In words: torque depends on the angle δ between the stator field and the rotor magnet. It is greatest at 90° and falls off on either side.</p>
+<div class="split"><svg id="v22" class="mv"></svg><svg id="c22" height="200"></svg></div>
+<svg id="c22b" height="170"></svg>
+<pre class="o" id="o22"></pre>
+<p>Only two windings carry current at a time, and the black arrow is the field they make. It stands still while the magnet turns toward it, then jumps ahead 60°. The blue arrow is where FOC would hold the field: always a quarter turn ahead of the magnet. For the same copper heat, six-step delivers a torque that dips 13 % six times per electrical turn and averages about 4.5 % less. It is cheap and robust, which is why drone ESCs and fans use it. A leg that must control force precisely cannot.</p>
+<p class="ref">Chapman §10.6 describes this scheme as the brushless DC motor.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[3]</span>Open loop: spin the field and hope the rotor follows</h2>
+<p>With no rotor sensor, a drive can simply rotate a current vector at the commanded speed. The rotor trails behind by whatever angle δ gives enough torque for the load, like a mass on a spring. The driver does not know δ.</p>
+<pre>τ_load = K_t · I · sin(δ)          pull-out when τ_load > K_t · I</pre>
+<div class="ctl"><div class="sl" data-k="I"></div><div class="sl" data-k="tload"></div></div>
+<p class="w">In words: the rotor hangs behind the field by an angle δ. A bigger load stretches δ further, up to 90°. Beyond that the pull gets weaker, not stronger, and the rotor lets go.</p>
+<div class="split"><svg id="v23" class="mv"></svg><svg id="c23" height="200"></svg></div>
+<pre class="o" id="o23"></pre>
+<p>With a light load most of the current lies along the d axis, where it makes heat and no torque. With a load above the peak of the curve the rotor falls out of step and stops: pull-out. This is the same torque-angle curve as a grid-connected synchronous motor, and it is the I/f mode used to spin a motor before any position sensing works.</p>
+<p class="ref">Chapman §6.2, torque-speed characteristic and pull-out torque.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[4]</span>FOC: measure the angle, then control i_d and i_q as two DC currents</h2>
+<p>Field-oriented control reads the rotor angle from an encoder, measures the phase currents, and transforms them into the rotor's dq frame. There they are constants, so two ordinary PI controllers can regulate them: i_q to the torque you want, i_d to zero. The controller outputs are transformed back and handed to the PWM.</p>
+<div class="wide"><svg viewBox="0 0 720 210" aria-label="FOC block diagram">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker></defs>
+<g fill="none" stroke="var(--ink)" stroke-width="1.2">
+<circle cx="110" cy="50" r="10"/><rect x="150" y="32" width="70" height="36"/><rect x="255" y="32" width="80" height="36"/><rect x="370" y="32" width="80" height="36"/><rect x="485" y="32" width="80" height="36"/><circle cx="650" cy="50" r="26"/>
+<rect x="255" y="130" width="80" height="36"/><rect x="430" y="130" width="80" height="36"/><rect x="600" y="130" width="100" height="36"/>
+<g marker-end="url(#ah)"><path d="M40 50H100"/><path d="M120 50H150"/><path d="M220 50H255"/><path d="M335 50H370"/><path d="M450 50H485"/><path d="M565 50H624"/><path d="M590 50V112H470V130"/><path d="M430 148H335"/><path d="M255 148H110V60"/><path d="M650 76V130"/><path d="M600 160H360V185H295V166"/><path d="M295 185H200V100H295V68"/></g></g>
+<text x="40" y="42">i_q*, i_d*</text><text x="110" y="34" text-anchor="middle">−</text><text x="185" y="55" text-anchor="middle">PI ×2</text><text x="295" y="55" text-anchor="middle">Park⁻¹</text><text x="410" y="55" text-anchor="middle">SVPWM</text><text x="525" y="55" text-anchor="middle">inverter</text><text x="650" y="55" text-anchor="middle">PMSM</text>
+<text x="237" y="42" text-anchor="middle">v_dq</text><text x="352" y="42" text-anchor="middle">v_αβ</text><text x="595" y="42" text-anchor="middle">i_abc</text>
+<text x="470" y="153" text-anchor="middle">Clarke</text><text x="295" y="153" text-anchor="middle">Park</text><text x="650" y="153" text-anchor="middle">encoder θ</text><text x="382" y="140" text-anchor="middle">i_αβ</text><text x="180" y="140" text-anchor="middle">i_dq</text><text x="440" y="200">θ_e to both Park blocks</text></svg></div>
+<pre>Clarke:  i_α = i_a                         i_β = (i_b − i_c) / √3
+Park:    i_d =  i_α·cos θ + i_β·sin θ      i_q = −i_α·sin θ + i_β·cos θ</pre>
+<div class="ctl"><div class="sl" data-k="th"></div><div class="sl" data-k="I"></div><div class="sl" data-k="phi"></div></div>
+<p class="w">In words: Clarke replaces three currents 120° apart with two at right angles that describe the same arrow. Park then measures that arrow against the rotor instead of against the stator.</p>
+<div class="split"><svg id="v24"></svg><svg id="c24" height="200"></svg></div>
+<pre class="o" id="o24"></pre>
+<p>Watch the three rows while the rotor turns. The abc currents and the αβ pair keep changing. The dq pair does not. Clarke reduces three wires to two axes. Park rotates those axes with the rotor. Everything hard about three-phase AC has been moved into two trigonometric transforms.</p>
+<p class="ref">TI BPRA048, Clarke &amp; Park Transforms. TI BPRA073, Field Orientated Control of 3-Phase AC-Motors. Microchip AN1078.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[5]</span>The current loop is an R-L circuit with a PI controller</h2>
+<p>In the dq frame each axis looks like a resistor and an inductor. Choose the PI gains to cancel that R-L pole and the closed loop becomes a simple first-order lag with a bandwidth you pick. The plot simulates a 10 A step in i_q at a 25 kHz control rate with one sample of delay.</p>
+<pre>K_p = L · ω_c          K_i = R · ω_c          ω_c = 2π · bandwidth
+i_q(t) → i_ref · (1 − e^(−ω_c·t))</pre>
+<div class="ctl"><div class="sl" data-k="bw"></div><div class="sl" data-k="Rerr"></div><div class="sl" data-k="L"></div><div class="sl" data-k="R"></div></div>
+<p class="w">In words: K_p reacts to the error right now, K_i keeps pushing until the error is gone. Tying them to the motor's own L and R makes the current rise like a simple charging curve.</p>
+<svg id="c25" height="220"></svg>
+<pre class="o" id="o25"></pre>
+<p>Push the bandwidth up and the response overshoots, because the controller acts on a measurement that is already one sample old. That delay is why current-loop bandwidth is kept to roughly a twentieth of the switching frequency. Set the R estimate wrong and the response still settles, only with a slow tail: this loop tolerates poor motor parameters.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[6]</span>Space-vector PWM gets 15 % more voltage from the same bus</h2>
+<p>Plain sinusoidal duty cycles clip when the phase amplitude reaches half the bus. But the motor only sees differences between phases, so the same offset can be added to all three without changing anything it feels. Choosing the offset to centre the three duties gives the full Vbus/√3.</p>
+<pre>v_0 = −( max(v_a, v_b, v_c) + min(v_a, v_b, v_c) ) / 2
+duty_x = 0.5 + (v_x + v_0) / V_bus</pre>
+<div class="ctl"><div class="sl" data-k="mod"></div><div class="sl" data-k="Vbus"></div></div>
+<svg id="c26" height="210"></svg>
+<pre class="o" id="o26"></pre>
+<p>Dashed is the plain sine duty for phase a. Solid is the same phase with the offset added. Raise the amplitude past 100 % and the sine runs off the top while the solid curve still fits, up to 115.5 %.</p>
+</section>
+
+<section class="cell"><h2><span class="n">[7]</span>Side by side</h2>
+<div class="tw"><table>
+<tr><th></th><th>Six-step</th><th>Open loop (V/f, I/f)</th><th>FOC</th></tr>
+<tr><td>Knows rotor angle</td><td>to within 60°</td><td>no</td><td>continuously</td></tr>
+<tr><td>Field-to-rotor angle</td><td>60° to 120°</td><td>set by the load</td><td>held at 90°</td></tr>
+<tr><td>Phase current</td><td>square blocks</td><td>sinusoid</td><td>sinusoid</td></tr>
+<tr><td>Torque ripple</td><td>about 13 %</td><td>none, until pull-out</td><td>none</td></tr>
+<tr><td>Torque control</td><td>rough</td><td>none</td><td>proportional to i_q</td></tr>
+<tr><td>Needs</td><td>3 Hall sensors or BEMF sensing</td><td>nothing</td><td>encoder or observer, 2 to 3 current sensors</td></tr>
+<tr><td>Used for</td><td>fans, pumps, drone ESCs</td><td>start-up, parameter identification</td><td>servos, robots, EVs</td></tr>
+</table></div>
+</section>
+</div>
+
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const f=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'∞';
+const g3=x=>{const a=Math.abs(x);return a>=100?x.toFixed(0):a>=10?x.toFixed(1):a>=1?x.toFixed(2):x.toFixed(3)};
+const D=Math.PI/180,T3=2*Math.PI/3,S3=Math.sqrt(3);
+const rpm=w=>w*60/(2*Math.PI),rad=r=>r*2*Math.PI/60;
+const INK='var(--ink)',MUTE='var(--mute)',ACC='var(--acc)',BAD='var(--bad)',DB='6 4',DC='1.5 4';
+
+/* ---------- state and sliders ---------- */
+const S={th:40,I:10,rpm:3000,pp:7,lam:2.4,R:50,L:30,Vbus:48,Imax:30,phi:0,tload:.15,bw:500,Rerr:100,mod:90,sa:1,sb:0,sc:0};
+const ST={S};
+const SPEC={S:{
+ th:['θ electrical angle',0,360,1,v=>f(v,0)+'°'],I:['I phase current, peak',0,40,.5,v=>f(v,1)+' A'],rpm:['shaft speed',0,16000,50,v=>f(v,0)+' rpm'],
+ pp:['pp pole pairs',1,21,1,v=>f(v,0)],lam:['λ_m flux linkage',.5,10,.05,v=>f(v,2)+' mV·s'],R:['R phase resistance',5,300,1,v=>f(v,0)+' mΩ'],
+ L:['L phase inductance',5,200,1,v=>f(v,0)+' µH'],Vbus:['V_bus',12,60,1,v=>f(v,0)+' V'],Imax:['I_max inverter limit',5,80,1,v=>f(v,0)+' A'],
+ phi:['φ current angle from q axis',-90,90,1,v=>f(v,0)+'°'],tload:['τ_load',0,1,.005,v=>f(v,3)+' N·m'],bw:['bandwidth',100,4000,50,v=>f(v,0)+' Hz'],
+ Rerr:['controller\'s R estimate',25,400,5,v=>f(v,0)+' % of true'],mod:['amplitude',0,125,1,v=>f(v,0)+' % of V_bus/2']}};
+let uid=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.sl').forEach(el=>{const s=el.dataset.s||'S',k=el.dataset.k,[lab,mn,mx,st]=SPEC[s][k],id='s'+uid++;
+ el.innerHTML=`<label for="${id}">${lab}<output></output></label><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}">`;
+ el.querySelector('input').addEventListener('input',e=>{ST[s][k]=+e.target.value;if(k==='th')setPlay(false);draw();save()})});
+function sync(only){document.querySelectorAll('.sl').forEach(el=>{const s=el.dataset.s||'S',k=el.dataset.k;if(only&&k!==only)return;const i=el.querySelector('input');if(+i.value!==ST[s][k])i.value=ST[s][k];el.querySelector('output').textContent=SPEC[s][k][4](ST[s][k])})}
+function setPlay(p){playing=p;$('play').textContent=p?'❚❚ pause':'▶ play'}
+
+/* ---------- drawing helpers ---------- */
+const arrow=(x0,y0,x1,y1,c,w=1.5,dash)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0),h=Math.min(8,l*.6);return l<1?'':`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}M${(x1-h*Math.cos(a-.4)).toFixed(1)} ${(y1-h*Math.sin(a-.4)).toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}L${(x1-h*Math.cos(a+.4)).toFixed(1)} ${(y1-h*Math.sin(a+.4)).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`};
+/* plane: a drawing in physical units; y up */
+function plane(id,o){const svg=$(id),W=svg.clientWidth;if(!W)return;const s=W/(o.x1-o.x0),H=s*(o.y1-o.y0);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=x=>(x-o.x0)*s,Y=y=>(o.y1-y)*s;let g='';
+ for(const a of o.axes||[]){const r=Math.max(o.x1-o.x0,o.y1-o.y0);g+=`<line x1="${X(-r*Math.cos(a.a))}" y1="${Y(-r*Math.sin(a.a))}" x2="${X(r*Math.cos(a.a))}" y2="${Y(r*Math.sin(a.a))}" stroke="var(--rule)"/>`;if(a.l){const rr=a.r||o.x1*.92;g+=`<text x="${X(rr*Math.cos(a.a))+4}" y="${Y(rr*Math.sin(a.a))-4}">${a.l}</text>`}}
+ for(const c of o.circles||[])g+=`<circle cx="${X(c.x||0)}" cy="${Y(c.y||0)}" r="${Math.max(0,c.r*s)}" fill="${c.fill||'none'}" fill-opacity=".07" stroke="${c.c||MUTE}" stroke-width="1" ${c.dash?`stroke-dasharray="${c.dash}"`:''}/>`;
+ for(const p of o.paths||[])g+=`<path d="${p.pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}${p.close?'Z':''}" fill="none" stroke="${p.c||MUTE}" stroke-width="1" ${p.dash?`stroke-dasharray="${p.dash}"`:''}/>`;
+ for(const a of o.arrows||[]){g+=arrow(X(a.x0||0),Y(a.y0||0),X(a.x1),Y(a.y1),a.c||INK,a.w,a.dash);if(a.l)g+=`<text x="${X(a.x1)+(a.dx??6)}" y="${Y(a.y1)+(a.dy??-5)}" fill="${a.c||INK}" style="fill:${a.c||INK}">${a.l}</text>`}
+ for(const p of o.dots||[])g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${p.c||ACC}"/>`+(p.l?`<text x="${X(p.x)+8}" y="${Y(p.y)-6}" style="fill:${p.c||ACC}">${p.l}</text>`:'');
+ svg.innerHTML=g}
+/* motor seen end-on. angles in rad, counter-clockwise. o: i[3], imax, rot (rotor angle), st (stator rotation), hi (phase to outline), arrows[{ang,len,c,l,w,dash}], tq, tqAt */
+function motor(id,o){const svg=$(id);if(!svg.clientWidth)return;svg.setAttribute('viewBox','-122 -122 244 244');
+ const Q=(r,a)=>[r*Math.cos(a),-r*Math.sin(a)],st=o.st||0;let g=`<circle r="98" fill="none" stroke="var(--ink)" stroke-width="1.2"/><circle r="66" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+ for(const [k,a,sg,l] of [[0,90,1,'a'],[0,270,-1,''],[1,210,1,'b'],[1,30,-1,''],[2,330,1,'c'],[2,150,-1,'']]){const [x,y]=Q(82,a*D+st),v=(o.i?o.i[k]:0)*sg,u=Math.min(1,Math.abs(v)/(o.imax||1)),h=o.hi===k;
+  g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="var(--acc)" fill-opacity="${(u*.8).toFixed(2)}" stroke="${h?ACC:INK}" stroke-width="${h?2.6:1}"/>`;
+  if(u>.05)g+=v>0?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1+2.2*u).toFixed(1)}" fill="var(--ink)"/>`:`<path d="M${(x-4*u-1).toFixed(1)} ${(y-4*u-1).toFixed(1)}l${(8*u+2).toFixed(1)} ${(8*u+2).toFixed(1)}m0 ${(-8*u-2).toFixed(1)}l${(-8*u-2).toFixed(1)} ${(8*u+2).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4"/>`;
+  if(l){const [lx,ly]=Q(111,a*D+st);g+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle">${l}</text>`}}
+ if(o.rot!=null)g+=`<g transform="rotate(${(-o.rot/D).toFixed(1)})"><path d="M0 -56A56 56 0 0 1 0 56Z" fill="var(--ink)" fill-opacity=".22"/><circle r="56" fill="none" stroke="var(--ink)" stroke-width="1.2"/><path d="M0 -56V56" stroke="var(--ink)" stroke-width="1.2"/><text x="34" y="5" text-anchor="middle" style="fill:var(--ink)">N</text><text x="-34" y="5" text-anchor="middle">S</text></g>`;
+ for(const a of o.arrows||[]){const [x,y]=Q(a.len*60,a.ang);g+=arrow(0,0,x,y,a.c||INK,a.w||2.2,a.dash);if(a.l){const [tx,ty]=Q(a.len*60+4,a.ang+.28);g+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" style="fill:${a.c||INK}">${a.l}</text>`}}
+ if(o.tq&&Math.abs(o.tq)>.02){const n=14,sp=o.tq*70*D,pts=[];for(let k=0;k<=n;k++)pts.push(Q(112,o.tqAt+sp*k/n));
+  g+=`<path d="${pts.slice(0,-1).map((q,k)=>(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" stroke="var(--acc)" stroke-width="3"/>`+arrow(pts[n-1][0],pts[n-1][1],pts[n][0],pts[n][1],ACC,3)}
+ svg.innerHTML=g}
+const ph3=(I,a)=>[I*Math.cos(a),I*Math.cos(a-T3),I*Math.cos(a+T3)];
+const sbar=(n,v,txt,cls)=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill ${cls||''}" style="left:${v<0?50+v*50:50}%;right:auto;width:${Math.abs(v)*50}%"></div><i style="left:50%"></i></div><small class="m">${txt}</small></div>`;
+const ubar=(n,u,txt)=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill ${u>1?'over':''}" style="width:${Math.min(u,1.25)/1.25*100}%"></div><i style="left:80%"></i></div><small class="m">${txt}</small></div>`;
+const sq=(id,r,o)=>plane(id,{x0:-r,x1:r,y0:-r,y1:r,...o});
+function plot(id,o){const svg=$(id),W=svg.clientWidth;if(!W)return;const H=+svg.getAttribute('height'),pd={l:46,r:10,t:22,b:36},x0=o.x0||0,y0=o.y0||0;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=x=>pd.l+(x-x0)/(o.x1-x0)*(W-pd.l-pd.r),Y=y=>H-pd.b-(y-y0)/(o.y1-y0)*(H-pd.t-pd.b),cy=y=>Math.min(Math.max(y,y0),o.y1);
+ const nice=v=>{const p=10**Math.floor(Math.log10(v/4)),c=[1,2,5,10].find(c=>v/(c*p)<=5);return c*p},xs=o.xs||nice(o.x1-x0),ys=nice(o.y1-y0);let g='';
+ for(const s of o.shade||[])g+=`<rect x="${X(s[0])}" y="${pd.t}" width="${Math.max(0,X(s[1])-X(s[0]))}" height="${H-pd.t-pd.b}" fill="var(--box)"/>`;
+ for(let x=Math.ceil(x0/xs)*xs;x<=o.x1+1e-9;x+=xs)g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${pd.t}" y2="${H-pd.b}" stroke="var(--rule)"/><text x="${X(x)}" y="${H-pd.b+16}" text-anchor="middle">${+x.toFixed(3)}</text>`;
+ for(let y=Math.ceil(y0/ys-1e-9)*ys;y<=o.y1+1e-9;y+=ys)g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--rule)"/><text x="${pd.l-6}" y="${Y(y)+4}" text-anchor="end">${+y.toFixed(3)}</text>`;
+ g+=`<text x="${W-pd.r}" y="${H-3}" text-anchor="end">${o.xl}</text><text x="${pd.l}" y="13">${o.yl}</text>`;
+ for(const s of o.series||[]){g+=`<path d="${s.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(cy(p[1])).toFixed(1)).join('')}" fill="none" stroke="${s.c||INK}" stroke-width="${s.w||1.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`;
+  if(s.l){const p=s.pts[Math.round((s.at??.5)*(s.pts.length-1))];g+=`<text x="${X(p[0])+5}" y="${Y(cy(p[1]))-6}" style="fill:${s.c||INK}">${s.l}</text>`}}
+ for(const h of o.hl||[])g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.c||MUTE}" stroke-dasharray="${h.dash||'2 4'}"/><text x="${W-pd.r-4}" y="${Y(h.y)-5}" text-anchor="end">${h.l||''}</text>`;
+ for(const v of o.vl||[])g+=`<line x1="${X(v.x)}" x2="${X(v.x)}" y1="${pd.t}" y2="${H-pd.b}" stroke="${v.c||ACC}"/>`+(v.l?`<text x="${X(v.x)+(X(v.x)>W*.6?-5:5)}" y="${pd.t+13}" text-anchor="${X(v.x)>W*.6?'end':'start'}" style="fill:${v.c||ACC}">${v.l}</text>`:'');
+ for(const p of o.dots||[]){const r=X(p.x)>W*.6;g+=`<circle cx="${X(p.x)}" cy="${Y(cy(p.y))}" r="4" fill="${p.c||ACC}"/>`+(p.l?`<text x="${X(p.x)+(r?-8:8)}" y="${Y(cy(p.y))-7}" text-anchor="${r?'end':'start'}" style="fill:${p.c||ACC}">${p.l}</text>`:'')}
+ svg.innerHTML=g}
+const out=(id,rows)=>$(id).innerHTML=rows.map(r=>typeof r==='string'?r:`${r[0].padEnd(17)}= ${r[1]}`).join('\n');
+const wave=(fn,n=180)=>{const p=[];for(let i=0;i<=n;i++){const x=360*i/n;p.push([x,fn(x*D)])}return p};
+const mot=()=>{const lam=S.lam/1000,R=S.R/1000,L=S.L*1e-6,Kt=1.5*S.pp*lam,wm=rad(S.rpm),we=S.pp*wm,Vmax=S.Vbus/S3;return{lam,R,L,Kt,wm,we,E:we*lam,Vmax,id:-S.I*Math.sin(S.phi*D),iq:S.I*Math.cos(S.phi*D)}};
+const ax3=[{a:0,l:'a'},{a:T3,l:'b'},{a:-T3,l:'c'}];
+
+/* ================= PAGE 1 ================= */
+function c11(){const t=S.th*D,I=S.I,i=[I*Math.cos(t),I*Math.cos(t-T3),I*Math.cos(t+T3)],r=Math.max(I,1)*1.9,dz=[0,DB,DC];
+ motor('v11',{i,imax:Math.max(I,1),arrows:[...i.map((v,k)=>({ang:ax3[k].a,len:v/(1.6*Math.max(I,1)),w:1,dash:dz[k],c:MUTE})),{ang:t,len:I?1:0,c:ACC,l:'field'}]});
+ plot('c11',{x1:360,xs:90,y0:-45,y1:45,xl:'θ (°)',yl:'phase current (A)',series:[{pts:wave(x=>I*Math.cos(x)),l:'a',at:.02},{pts:wave(x=>I*Math.cos(x-T3)),dash:DB,l:'b',at:.35},{pts:wave(x=>I*Math.cos(x+T3)),dash:DC,l:'c',at:.68}],vl:[{x:S.th}]});
+ out('o11',[['i_a, i_b, i_c',`${f(i[0],1)}, ${f(i[1],1)}, ${f(i[2],1)} A`],['i_a+i_b+i_c',`${f(Math.abs(i[0]+i[1]+i[2]),1)} A   (always zero: three wires, no neutral)`],['|sum|',`<b>${f(1.5*I,1)}</b> = 1.5 × I, at angle ${f(S.th,0)}°`]])}
+function c12(){const fe=S.pp*S.rpm/60,t=S.th*D,n=2*S.pp;
+ {const s=$('v12a');s.setAttribute('viewBox','-110 -110 220 220');let g='<circle r="90" fill="none" stroke="var(--ink)" stroke-width="1.2"/>';for(let k=0;k<12;k++)g+=`<path d="M${(82*Math.cos(k*30*D)).toFixed(1)} ${(82*Math.sin(k*30*D)).toFixed(1)}L${(90*Math.cos(k*30*D)).toFixed(1)} ${(90*Math.sin(k*30*D)).toFixed(1)}" stroke="var(--mute)"/>`;
+  s.innerHTML=g+arrow(0,0,78*Math.cos(t),-78*Math.sin(t),ACC,2.4)+`<text y="-96" text-anchor="middle">θ_e = ${f(S.th,0)}°</text>`}
+ {const s=$('v12b'),a=t/S.pp;s.setAttribute('viewBox','-110 -110 220 220');let g='';
+  for(let k=0;k<n;k++){const a0=a+k*2*Math.PI/n,a1=a0+2*Math.PI/n,c=(r,x)=>`${(r*Math.cos(x)).toFixed(1)} ${(-r*Math.sin(x)).toFixed(1)}`;
+   g+=`<path d="M${c(90,a0)}A90 90 0 0 0 ${c(90,a1)}L${c(62,a1)}A62 62 0 0 1 ${c(62,a0)}Z" fill="var(--ink)" fill-opacity="${k%2?0:.22}" stroke="var(--ink)" stroke-width="${n>20?.6:1}"/>`}
+  const m=a+Math.PI/n;g+=`<circle cx="${(76*Math.cos(m)).toFixed(1)}" cy="${(-76*Math.sin(m)).toFixed(1)}" r="5" fill="var(--acc)"/><circle r="6" fill="none" stroke="var(--ink)"/>`+arrow(0,0,50*Math.cos(m),-50*Math.sin(m),ACC,2.4)+`<text y="-96" text-anchor="middle">θ_m = ${f(S.th/S.pp,0)}°</text>`;s.innerHTML=g}out('o12',[['poles P',`${2*S.pp}`],['f_e',`<b>${f(fe,0)} Hz</b> at ${f(S.rpm,0)} rpm`],['ω_e',`${f(2*Math.PI*fe,0)} rad/s electrical, ${f(rad(S.rpm),0)} rad/s mechanical`],['one elec. turn',`${f(360/S.pp,1)}° of shaft rotation`],['PWM at 25 kHz',fe?`${f(25000/fe,0)} switching periods per electrical cycle`:'—']])}
+function c13(){const m=mot(),E=m.E,y=Math.max(E*1.3,1),t=S.th*D;
+ motor('v13',{rot:t,hi:0});
+ $('b13').innerHTML=sbar('flux through coil a',Math.cos(t),`${f(S.lam*Math.cos(t),2)} mV·s`)+sbar('voltage on coil a',E?-Math.sin(t):0,`${g3(-E*Math.sin(t))} V`,'acc');
+ plot('c13',{x1:360,xs:90,y0:-y,y1:y,xl:'θ_e (°)',yl:'back-EMF (V)',series:[{pts:wave(x=>-E*Math.sin(x)),l:'e_a',at:.7},{pts:wave(x=>-E*Math.sin(x-T3)),dash:DB},{pts:wave(x=>-E*Math.sin(x+T3)),dash:DC}],vl:[{x:S.th}]});
+ out('o13',[['|E| phase',`<b>${g3(E)} V</b> = ${f(m.we,0)} rad/s × ${f(S.lam,2)} mV·s`],['line-to-line',`${g3(S3*E)} V peak`],['K_V',`${f(60/(2*Math.PI*S3*S.pp*m.lam),0)} rpm/V`]])}
+function c14(){const m=mot(),E=m.E,I=S.I,p=S.phi*D,top=Math.max(E*I*1.7,1);
+ motor('v14',{rot:0,i:ph3(I,Math.PI/2+p),imax:40,arrows:[{ang:Math.PI/2+p,len:I?.4+.55*I/40:0,c:ACC,l:'field'}],tq:I/40*Math.cos(p)*1.6,tqAt:0});
+ const pk=o=>wave(x=>E*Math.cos(x-o)*I*Math.cos(x-o-p));
+ plot('c14',{x1:360,xs:90,y0:-top*.35,y1:top,xl:'θ_e (°)',yl:'power (W)',series:[{pts:pk(0),w:1},{pts:pk(T3),dash:DB,w:1},{pts:pk(-T3),dash:DC,w:1},{pts:[[0,1.5*E*I*Math.cos(p)],[360,1.5*E*I*Math.cos(p)]],c:ACC,w:2.2,l:'sum of the three',at:.05}]});
+ out('o14',[['K_t',`${f(m.Kt,4)} N·m/A = 1.5 × ${S.pp} × ${f(S.lam,2)} mV·s`],['τ',`<b>${g3(m.Kt*I*Math.cos(p))} N·m</b>`],['shaft power',`${g3(1.5*E*I*Math.cos(p))} W at ${f(S.rpm,0)} rpm`],['wasted current',`${f(Math.abs(I*Math.sin(p)),1)} A makes heat only`]])}
+function c15(){const m=mot(),{id,iq,E,R,L,we,Vmax}=m,vd=R*id-we*L*iq,vq=R*iq+we*L*id+E,V=Math.hypot(vd,vq),over=V>Vmax,r=Math.max(Math.min(Vmax,Math.max(V*1.9,2)),V)*1.2;
+ const ks=r*.55/Math.max(S.I,.1);
+ sq('v15',r,{axes:[{a:0,l:'d',r:r*.88},{a:Math.PI/2,l:'q',r:r*.9}],circles:[{r:Vmax,dash:'4 4',c:over?BAD:MUTE}],
+  arrows:[{x1:id*ks,y1:iq*ks,c:MUTE,l:'I',w:1},{x1:0,y1:E,l:'E'},{x0:0,y0:E,x1:R*id,y1:E+R*iq,l:'R·I',dx:8,dy:4},{x0:R*id,y0:E+R*iq,x1:vd,y1:vq,dash:DB,l:'jω_eL·I',dx:-70,dy:-6},{x1:vd,y1:vq,c:over?BAD:ACC,w:2.2,l:'V',dx:-16,dy:14}]});
+ const pf=S.I?(vd*id+vq*iq)/(V*S.I||1):1;
+ $('b15').innerHTML=ubar('back-EMF',E/Vmax,`${g3(E)} V`)+ubar('resistance, R·I',R*S.I/Vmax,`${g3(R*S.I)} V`)+ubar('inductance, ω_e·L·I',we*L*S.I/Vmax,`${g3(we*L*S.I)} V`)+ubar('total the driver must make',V/Vmax,`${g3(V)} of ${g3(Vmax)} V available`);
+ out('o15',[['E',`${g3(E)} V`],['R·I',`${g3(R*S.I)} V`],['ω_e·L·I',`${g3(we*L*S.I)} V`],['|V| needed',over?`<i>${g3(V)} V, more than available</i>`:`<b>${g3(V)} V</b>`],['V_max',`${g3(Vmax)} V = ${S.Vbus} / √3`],['power factor',`${f(pf,2)}`]])}
+function c16(){const m=mot(),{id,iq,R,L,we,E}=m,vd=R*id-we*L*iq,vq=R*iq+we*L*id+E,t=S.th*D,fa=Math.PI/2+S.phi*D,ln=S.I?.4+.55*S.I/40:0;
+ motor('v16a',{rot:t,i:ph3(S.I,t+fa),imax:40,arrows:[{ang:t+fa,len:ln,c:ACC}]});
+ motor('v16b',{rot:0,st:-t,i:ph3(S.I,t+fa),imax:40,arrows:[{ang:0,len:.95,c:MUTE,w:1,l:'d'},{ang:Math.PI/2,len:.95,c:MUTE,w:1,l:'q'},{ang:fa,len:ln,c:ACC}]});
+ out('o16',[['i_d, i_q',`${f(id,1)} A, ${f(iq,1)} A`],['v_d',`${g3(R*id)} − ${g3(we*L*iq)} = <b>${g3(vd)} V</b>`],['v_q',`${g3(R*iq)} + ${g3(we*L*id)} + ${g3(E)} = <b>${g3(vq)} V</b>`],['τ',`<b>${g3(m.Kt*iq)} N·m</b>   (steady state, L_d = L_q)`]])}
+function c17(){const m=mot(),Km=m.Kt/Math.sqrt(1.5*m.R),KV=60/(2*Math.PI*S3*S.pp*m.lam);
+ out('o17',[['K_t',`<b>${f(m.Kt,4)} N·m/A</b>`],['K_V',`<b>${f(KV,0)} rpm/V</b>`],['K_t × K_V',`${f(m.Kt*KV,2)}`],['K_e phase',`${f(m.lam*S.pp*1000,2)} mV per rad/s mechanical`],['K_m',`<b>${f(Km,3)} N·m/√W</b>`],['1 N·m costs',`${g3(1/Km**2)} W of copper heat, ${g3(1/m.Kt)} A`]])}
+function iqmax(we,fw){const m=mot(),c=m.lam/m.L,r=m.Vmax/(Math.max(we,1e-6)*m.L),Im=S.Imax;
+ if(r*r>=c*c+Im*Im)return[0,Im];
+ if(!fw)return r>c?[0,Math.sqrt(r*r-c*c)]:[0,0];
+ const id=(r*r-c*c-Im*Im)/(2*c);return id<-Im?[0,0]:[id,Math.sqrt(Math.max(0,Im*Im-id*id))]}
+function c18(){const m=mot(),c=m.lam/m.L,r=m.Vmax/(Math.max(m.we,1e-6)*m.L),Im=S.Imax,[idf,iqf]=iqmax(m.we,1),[,iq0]=iqmax(m.we,0);
+ const xr=Math.max(Im*1.5,c*1.15);
+ plane('v18',{x0:-xr,x1:Im*1.6,y0:-Im*1.4,y1:Im*1.4,axes:[{a:0,l:'i_d',r:Im*1.35},{a:Math.PI/2,l:'i_q',r:Im*1.25}],
+  circles:[{r:Im,c:INK},{x:-c,r,c:ACC,fill:ACC}],dots:[{x:-c,y:0,c:MUTE,l:'−λ_m/L'},{x:0,y:iq0,c:INK,l:'i_d = 0'},...(idf<-.01?[{x:idf,y:iqf,l:'field weakening'}]:[])]});
+ const w0=m.Vmax/m.lam/S.pp,wend=c>Im?m.Vmax/(m.L*(c-Im))/S.pp:w0*3,xm=Math.max(rpm(Math.min(wend,w0*2.2)),S.rpm)*1.05,a=[],b=[];
+ for(let i=0;i<=140;i++){const n=xm*i/140,we=rad(n)*S.pp;a.push([n,iqmax(we,0)[1]*m.Kt]);b.push([n,iqmax(we,1)[1]*m.Kt])}
+ plot('c18',{x1:xm,y1:m.Kt*Im*1.25,xl:'speed (rpm)',yl:'max torque (N·m)',series:[{pts:b,c:ACC,dash:DB,l:'with field weakening',at:.86},{pts:a,w:2}],vl:[{x:S.rpm,c:MUTE}],dots:[{x:S.rpm,y:iq0*m.Kt,c:INK}]});
+ out('o18',[['λ_m / L',`${f(c,0)} A   centre of the voltage circle`],['radius',`${f(r,0)} A at ${f(S.rpm,0)} rpm`],['torque, i_d = 0',`<b>${g3(iq0*m.Kt)} N·m</b> at i_q = ${f(iq0,1)} A`],['with weakening',`${g3(iqf*m.Kt)} N·m at i_d = ${f(idf,1)} A`],['no-load speed',`${f(rpm(w0),0)} rpm = K_V × V_bus`]])}
+
+/* ================= PAGE 2 ================= */
+function c21(){const s=[S.sa,S.sb,S.sc],V=S.Vbus,n=(s[0]+s[1]+s[2])/3,vx=2/3*V*(s[0]-.5*s[1]-.5*s[2]),vy=2/3*V*(S3/2)*(s[1]-s[2]),r=V*.85;
+ ['sa','sb','sc'].forEach((k,i)=>{$(k).textContent=`${'abc'[i]}: ${s[i]?'high':'low'}`;$(k).setAttribute('aria-pressed',!!s[i])});
+ const hex=[];for(let k=0;k<6;k++)hex.push([2/3*V*Math.cos(k*60*D),2/3*V*Math.sin(k*60*D)]);
+ sq('v21',r,{axes:ax3.map(a=>({...a,r:r*.9})),paths:[{pts:hex,close:1,dash:'2 4'}],circles:[{r:V/S3,dash:'4 4'}],arrows:[{x1:vx,y1:vy,c:ACC,w:2.2}],dots:hex.map(h=>({x:h[0],y:h[1],c:MUTE}))});
+ let g='<g fill="none" stroke="var(--ink)" stroke-width="1.2"><path d="M20 20H250M20 180H250"/>';
+ s.forEach((on,i)=>{const x=70+i*70;g+=`<path d="M${x} 20V45M${x} 75V125M${x} 155V180M${x} 100H${270}"/><rect x="${x-12}" y="45" width="24" height="30" fill="${on?'var(--ink)':'none'}"/><rect x="${x-12}" y="125" width="24" height="30" fill="${on?'none':'var(--ink)'}"/>`});
+ g+=`<circle cx="295" cy="100" r="25"/></g><text x="20" y="14">+V_bus</text><text x="20" y="196">0 V</text><text x="295" y="104" text-anchor="middle">PMSM</text>`+s.map((on,i)=>`<text x="${88+i*70}" y="96">${'abc'[i]}</text>`).join('');
+ $('inv').innerHTML=g;
+ out('o21',[['state',`${s.join('')}   filled box = transistor on`],['phase voltages',s.map((x,i)=>`${'abc'[i]} ${f((x-n)*V,1)}`).join(', ')+' V to motor neutral'],['vector',Math.hypot(vx,vy)<.01?'<b>zero</b> (all phases at the same rail)':`<b>${f(Math.hypot(vx,vy),1)} V at ${f((Math.atan2(vy,vx)/D+360)%360,0)}°</b>`],['inside circle',`any average vector up to ${f(V/S3,1)} V = V_bus/√3`]])}
+const six=t=>{const u=t/D-30,s=(60*Math.floor(u/60)+150)*D;return s};
+function c22(){const t=S.th*D,ss=six(t),r=1.5;
+ motor('v22',{rot:t,i:ph3(2/S3,ss),imax:1,arrows:[{ang:ss,len:.9,w:3},{ang:t+Math.PI/2,len:.9,c:ACC,w:1.5}],tq:Math.sin(ss-t)*.8,tqAt:t});
+ const tq=x=>Math.sin(six(x)-x);
+ plot('c22',{x1:360,xs:60,y0:.7,y1:1.1,xl:'rotor angle θ (°)',yl:'torque ÷ (K_t·I), equal copper heat',series:[{pts:[[0,1],[360,1]],c:ACC,l:'FOC',at:.02},{pts:wave(tq,360),w:2,l:'six-step',at:.45}],vl:[{x:S.th,c:MUTE}]});
+ plot('c22b',{x1:360,xs:60,y0:-1.3,y1:1.3,xl:'rotor angle θ (°)',yl:'phase a current ÷ I',series:[{pts:wave(x=>Math.cos(x+Math.PI/2)),c:ACC},{pts:wave(x=>Math.cos(six(x)),720),w:2}],vl:[{x:S.th,c:MUTE}]});
+ out('o22',[['δ now',`${f((ss-t)/D,0)}°`],['torque now',`<b>${f(tq(t)*100,1)} %</b> of FOC`],['average',`95.5 %   min 86.6 %   ripple at 6 × f_e`]])}
+function c23(){const m=mot(),Tm=m.Kt*S.I,ok=S.tload<=Tm&&Tm>0,d=ok?Math.asin(S.tload/Tm):Math.PI/2,r=Math.max(S.I,1)*1.35,iq=S.I*Math.sin(d),id=S.I*Math.cos(d);
+ motor('v23',{rot:0,i:ph3(S.I,d),imax:40,arrows:[{ang:d,len:S.I?.4+.55*S.I/40:0,c:ok?ACC:BAD,l:ok?'field':'slipping'}],tq:ok?S.tload/Math.max(Tm,1e-9)*S.I/40*1.6:0,tqAt:0});
+ const pts=[];for(let a=0;a<=180;a+=2)pts.push([a,Tm*Math.sin(a*D)]);
+ plot('c23',{x1:180,xs:45,y1:Math.max(Tm,S.tload,.01)*1.25,xl:'load angle δ (°)',yl:'torque (N·m)',series:[{pts,w:2}],hl:[{y:S.tload,l:'load',c:ok?MUTE:BAD}],dots:ok?[{x:d/D,y:S.tload}]:[]});
+ out('o23',ok?[['δ',`<b>${f(d/D,0)}°</b>`],['i_q',`${f(iq,1)} A makes the torque`],['i_d',`${f(id,1)} A makes only heat`],['copper heat',`<b>${f((S.I/Math.max(iq,1e-6))**2,1)}×</b> what FOC needs for this torque`],['margin',`${f((1-S.tload/Tm)*100,0)} % below pull-out`]]:[`<i>pulled out: the load ${g3(S.tload)} N·m exceeds K_t·I = ${g3(Tm)} N·m. The rotor loses step.</i>`])}
+function c24(){const t=S.th*D,I=S.I,a0=t+Math.PI/2+S.phi*D,i=[I*Math.cos(a0),I*Math.cos(a0-T3),I*Math.cos(a0+T3)],al=i[0],be=(i[1]-i[2])/S3,id=al*Math.cos(t)+be*Math.sin(t),iq=-al*Math.sin(t)+be*Math.cos(t),r=Math.max(I,1)*1.5;
+ sq('v24',r,{axes:[{a:0,l:'α',r:r*.9},{a:Math.PI/2,l:'β',r:r*.9}],circles:[{r:I,dash:'2 4'}],
+  arrows:[{x1:r*.8*Math.cos(t),y1:r*.8*Math.sin(t),c:MUTE,w:1,l:'d'},{x1:r*.8*Math.cos(t+Math.PI/2),y1:r*.8*Math.sin(t+Math.PI/2),c:MUTE,w:1,l:'q'},{x1:al,y1:be,c:ACC,w:2.2,l:'i'}]});
+ const ph=o=>wave(x=>I*Math.cos(x+Math.PI/2+S.phi*D-o));
+ plot('c24',{x1:360,xs:90,y0:-45,y1:45,xl:'rotor angle θ (°)',yl:'phase current (A)',series:[{pts:ph(0),l:'a',at:.02},{pts:ph(T3),dash:DB},{pts:ph(-T3),dash:DC}],vl:[{x:S.th}]});
+ out('o24',[['abc',`${f(i[0],1).padStart(6)}, ${f(i[1],1).padStart(6)}, ${f(i[2],1).padStart(6)} A   measured, changing`],['αβ  (Clarke)',`${f(al,1).padStart(6)}, ${f(be,1).padStart(6)} A           still changing`],['dq  (Park)',`<b>${f(id,1).padStart(6)}, ${f(iq,1).padStart(6)} A</b>           constant`]])}
+function c25(){const m=mot(),wc=2*Math.PI*S.bw,Kp=m.L*wc,Ki=m.R*S.Rerr/100*wc,dt=40e-6,a=Math.exp(-m.R*dt/m.L),N=Math.round(Math.max(60,Math.min(400,8/(wc*dt))));
+ let i=0,integ=0,vp=0,pk=0,vmx=0;const pts=[[0,0]],idl=[[0,0]];
+ for(let k=1;k<=N;k++){const e=10-i;integ+=Ki*e*dt;let v=Kp*e+integ;v=Math.max(-m.Vmax,Math.min(m.Vmax,v));vmx=Math.max(vmx,Math.abs(v));i=i*a+vp/m.R*(1-a);vp=v;pk=Math.max(pk,i);pts.push([k*dt*1000,i]);idl.push([k*dt*1000,10*(1-Math.exp(-wc*k*dt))])}
+ plot('c25',{x1:N*dt*1000,y1:16,xl:'time (ms)',yl:'i_q (A)',series:[{pts:idl,c:MUTE,dash:DB,l:'ideal first-order',at:.6},{pts,c:ACC,w:2}],hl:[{y:10,l:'reference 10 A'}]});
+ out('o25',[['K_p',`${g3(Kp)} V/A`],['K_i',`${f(Ki,0)} V/(A·s)`],['time constant',`${f(1e6/wc,0)} µs = ${f(1/(wc*dt),1)} control samples`],['overshoot',pk>10.05?`<i>${f((pk-10)*10,0)} %</i>`:'none'],['peak voltage',`${g3(vmx)} V of ${g3(m.Vmax)} V`],['f_sw / bandwidth',`${f(25000/S.bw,0)}   (keep above about 20)`]])}
+function c26(){const mm=S.mod/100,A=mm*.5,va=x=>A*Math.cos(x),v0=x=>{const v=[va(x),va(x-T3),va(x+T3)];return-(Math.max(...v)+Math.min(...v))/2};
+ plot('c26',{x1:360,xs:90,y0:-.2,y1:1.2,xl:'angle (°)',yl:'duty, phase a',shade:[],series:[{pts:wave(x=>.5+va(x)),dash:DB,c:mm>1?BAD:INK,l:'sine',at:.02},{pts:wave(x=>.5+va(x)+v0(x)),w:2,c:mm>1.1547?BAD:ACC,l:'with offset',at:.2}],hl:[{y:1,l:'100 %',dash:'1 0'},{y:0,l:'0 %',dash:'1 0'}]});
+ out('o26',[['phase amplitude',`<b>${g3(A*S.Vbus)} V</b>`],['plain sine PWM',mm>1?`<i>clips</i>   limit ${g3(S.Vbus/2)} V = V_bus/2`:`fits    limit ${g3(S.Vbus/2)} V = V_bus/2`],['with offset',mm>1.1547?`<i>clips</i>   limit ${g3(S.Vbus/S3)} V = V_bus/√3`:`fits    limit ${g3(S.Vbus/S3)} V = V_bus/√3`]])}
+
+['sa','sb','sc'].forEach(k=>$(k).addEventListener('click',()=>{S[k]=S[k]?0:1;draw();save()}));
+
+/* ---------- pages, persistence, animation ---------- */
+const PAGES=[[c11,c12,c13,c14,c15,c16,c17,c18],[c21,c22,c23,c24,c25,c26]],ANIM=[[c11,c12,c13,c16],[c22,c24]];
+let page=0;
+function show(p){page=p;[0,1].forEach(i=>{$('p'+i).hidden=i!==p;$('t'+i).setAttribute('aria-pressed',i===p)});draw()}
+function draw(){sync();PAGES[page].forEach(fn=>fn())}
+function save(){const d={S:{...S},page};try{localStorage.setItem('mib4',JSON.stringify(d))}catch(e){}window.claude?.hot?.snapshot?.(()=>d)}
+[0,1].forEach(i=>$('t'+i).addEventListener('click',()=>{show(i);scrollTo(0,0);save()}));
+$('play').addEventListener('click',()=>setPlay(!playing));
+const start=d=>{let ls={};try{ls=JSON.parse(localStorage.getItem('mib4')||'{}')}catch(e){}const src=d&&d.S?d:ls;if(src&&src.S){Object.assign(S,src.S)}setPlay(playing);show(Math.min(src?.page||0,1))};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+let lastW=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;draw()}});ro.observe(document.body);
+let last=performance.now();
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing&&ANIM[page].length&&!document.hidden){S.th=(S.th+40*dt)%360;sync('th');ANIM[page].forEach(fn=>fn())}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
