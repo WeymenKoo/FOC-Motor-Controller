@@ -52,6 +52,14 @@ Rev 1 built and bench-tested at 30 V / 10 A DC per phase (22 Nov 2026). Not test
 
 Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
 
+## How AI was used
+
+Claude (Anthropic) wrote the firmware, the bench GUI and the test scripts, built the SPICE models, and drove the supply and scope while I probed. I did the schematic and layout, approved every limit before it was raised, and signed off each result. The 22 Nov bench day took 5 h 14 min for 56 saved runs. What it did, what it got wrong and what caught it: [`docs/ai-workflow/`](docs/ai-workflow/README.md).
+
+<p align="center">
+  <img src="Testing/Simulation/02_leg_switching/bench/bench02_vs_sim.png" width="560" alt="Phase A switching edge at 12 V: bench capture overlaid on the simulation">
+</p>
+
 ## Licence
 
 Hardware design files (`Hardware/`, `Documentation/`): [CERN-OHL-S-2.0](LICENSE). Scripts in `Testing/`: [MIT](LICENSE-MIT).
