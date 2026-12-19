@@ -2,6 +2,8 @@
 
 Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 layers, designed for a 12S bus, with CAN-FD and an on-board encoder.
 
+**Status:** Rev 2 changes listed in [`BENCH.md`](BENCH.md); on hold for capstone.
+
 **Measured / not tested:** measured at 30 V and 10 A DC in one phase, sensorless, 3,000 rpm unloaded (22 Nov 2026). Not tested: 12S bus, 10 A RMS, shaft load, encoder, CAN-FD.
 
 <p align="center">
@@ -21,7 +23,7 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 | DC link | 3 × 100 µF / 100 V aluminium electrolytic + 9 × 4.7 µF / 100 V X7R next to the FETs |
 | Power tree | SMCJ51CA TVS → LMR36520 buck to 5 V → TLV75733 LDO to 3.3 V (analog shares the digital 3.3 V) |
 | Board | 70 × 70 mm, 6 layers, KiCad 10, fabricated and assembled by JLCPCB |
-| Code | Firmware, FOCLINK GUI and bench scripts written by Claude (Anthropic). Hardware, test plan, bench work and safety limits by me. Firmware in a private repo |
+| Code | Firmware, FOCLINK GUI and bench scripts written by Claude (Anthropic), which also proposed the firmware limits inside my caps. Hardware, test plan, bench work, the caps and approval of every limit by me. Firmware in a private repo |
 
 ## Files
 
@@ -54,7 +56,7 @@ Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
 
 ## How AI was used
 
-Claude (Anthropic) wrote the firmware, the bench GUI and the test scripts, built the SPICE models, and drove the supply and scope while I probed. I did the schematic and layout, approved every limit before it was raised, and signed off each result. The 22 Nov bench day took 5 h 14 min for 56 saved runs. What it did, what it got wrong and what caught it: [`docs/ai-workflow/`](docs/ai-workflow/README.md).
+I set the requirements, architecture, parts and limits, and signed off every result. Claude (Anthropic) wrote the firmware, the bench GUI and the test scripts, built the SPICE models, drove the supply and scope while I probed, and proposed firmware limits inside caps I set, and I reviewed and approved each one before it was used. I did the schematic and layout. The 22 Nov bench day took 5 h 14 min for 56 saved runs (measured). What it did, what it got wrong and what caught it: [`docs/ai-workflow/`](docs/ai-workflow/README.md).
 
 <p align="center">
   <a href="docs/ai-workflow/README.md"><img src="Testing/Bench/PROBE_MAP.png" width="100%" alt="Probe map: every test point and ground pad on the board, generated from the KiCad file for the bench day"></a>
