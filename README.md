@@ -57,7 +57,7 @@ Full results and the Rev 2 list: [`BENCH.md`](BENCH.md).
 Claude (Anthropic) wrote the firmware, the bench GUI and the test scripts, built the SPICE models, and drove the supply and scope while I probed. I did the schematic and layout, approved every limit before it was raised, and signed off each result. The 22 Nov bench day took 5 h 14 min for 56 saved runs. What it did, what it got wrong and what caught it: [`docs/ai-workflow/`](docs/ai-workflow/README.md).
 
 <p align="center">
-  <img src="Testing/Simulation/02_leg_switching/bench/bench02_vs_sim.png" width="560" alt="Phase A switching edge at 12 V: bench capture overlaid on the simulation">
+  <a href="docs/ai-workflow/README.md"><img src="Testing/Bench/PROBE_MAP.png" width="100%" alt="Probe map: every test point and ground pad on the board, generated from the KiCad file for the bench day"></a>
 </p>
 
 ## Licence
