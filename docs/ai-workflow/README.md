@@ -1,6 +1,6 @@
 # AI-assisted workflow (simulation, firmware, bench)
 
-This page records how I used Claude (Anthropic's AI assistant) on the FoC Motor Controller Rev 1, what it did, where it was wrong, and how each of its outputs was checked. I did the schematic capture and the PCB layout myself in KiCad; this page covers simulation, firmware and bench testing, which is where Claude did hands-on work. I do not have an intern or a second pair of hands at the bench. On this board Claude filled that role: I held the probes and made the calls, and it drove the supply, the scope and the board, saved every run and kept the notebook.
+This page records how I used Claude (Anthropic's AI assistant) on the FoC Motor Controller Rev 1, what it did, where it was wrong, and how each of its outputs was checked. I did the schematic capture and the PCB layout myself in KiCad. Claude also reviewed the schematic and checked part sizing, and the decisions were mine. This page covers simulation, firmware and bench testing, which is where Claude did hands-on work. I do not have an intern or a second pair of hands at the bench. On this board Claude filled that role: I held the probes and made the calls, and it drove the supply, the scope and the board, saved every run and kept the notebook.
 
 **Status of the board:** Rev 1 is built. Measured at 30 V and 10 A DC in one phase, sensorless, 3,000 rpm unloaded (22 Nov 2026). Not tested: 12S bus, 10 A RMS, shaft load, encoder, CAN-FD. Full results: [`BENCH.md`](../../BENCH.md).
 

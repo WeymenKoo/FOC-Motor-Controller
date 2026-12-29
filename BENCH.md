@@ -21,7 +21,7 @@ Full schematic: [`FoC_Motor_Controller_Schematic.pdf`](Documentation/FoC_Motor_C
 - **Bus:** 3 × 100 µF polymer plus 4.7 µF X7R ceramics, about 350 µF in total. Protected by an SMCJ51CA TVS.
 - **Current sense:** a 3 mΩ low-side shunt per phase, read by the DRV8323's amplifiers and the STM32G431's ADCs at
   25 kHz PWM. The shunts only carry current while their low-side FET is on (test 6).
-- **Designed for:** a 12S bus (50 V nominal) and 10 A RMS per phase.
+- **Designed for:** a 12S bus (44.4 V nominal, 50.4 V full) and 10 A RMS per phase.
 
 ## Bench setup, equipment and methods
 
@@ -62,9 +62,9 @@ Full schematic: [`FoC_Motor_Controller_Schematic.pdf`](Documentation/FoC_Motor_C
 | Parameter | Rev 1, measured (30 V unless noted) |
 |---|---|
 | Hard switching edge (high-side, sourcing) | **7.9 ns**, 0.9 V overshoot |
-| Low-side hard edge undershoot | **−10 V at the DRV8323 default** (rating −7 V); −2.7 V at 440 / 880 mA; −0.8 V at 190 / 380 mA |
+| Low-side hard edge undershoot | **−10 V at the DRV8323 default** (rating −7 V); −2.7 V at 440 / 880 mA; −0.8 V at 190 / 380 mA (phase A, at the phase pad; phase C up to −3.5 V at 190 / 380 mA) |
 | Dead time at the switch node | 189–213 ns |
-| Current-sense scale | within **1–2 %** (floating DMM, 3 A and 5 A) |
+| Current-sense scale | within **1–2 %** (phase A, floating DMM, 3 A and 5 A) |
 | Current-sense noise | 20–27 mA RMS per sample, switching or not |
 | Current-sense offsets, 12 to 30 V | move less than 7 mA |
 | All three phases readable | up to about **95 % duty** (phase C rebuilt from A and B above that) |
@@ -148,7 +148,7 @@ phase at 25 kHz). Switching loss scales with current and voltage, so it is sever
 - **Bus voltage does not matter:** −2.70 V at 12 V, −2.76 V at 24 V, −2.66 V at 30 V (440 / 880 mA). Good news for the
   50 V bus, still unproven above 30 V.
 - **Current barely matters:** about −0.1 V per amp at 440 / 880 mA, −0.06 V per amp at 190 / 380 mA.
-- **Phase C rings about twice as hard as A and B**, in five of five placements: its commutation loop is larger.
+- **Phase C rings about twice as hard as A and B**, in five of five placements. A larger commutation loop is the likely cause; the loop inductance has not been measured or extracted.
 - At 190 / 380 mA, phase C readings depend on probe placement by up to 2.5 V. The 10 A capture below (−1.1 V) is the best
   placement; with the worst added, the 10 A worst case is about −3.6 V against −7 V.
 
@@ -282,7 +282,7 @@ torque current, but cannot track it under load on this ~9 µH motor: the bridge'
 | F5 | open, Rev 2 | The SHA sense trace shows 1.5 V more undershoot than the pad at 30 V | 5 |
 | F6 | limited in firmware | Nowhere for braking energy to go: 3 A from 1000 rpm lifts the bus 12 → 23 V | 10 |
 | F7 | confirmed | The DRV8323 sets the real dead time; the MCU value does not matter | 9 |
-| F8 | open, Rev 2 | SMCJ51CA clamps at up to 82 V, above the DRV8323 and LMR36520 65 V ratings | design review |
+| F8 | open, Rev 2 | SMCJ51CA clamps at up to 82 V, above the absolute maximum of the DRV8323 (65 V) and the LMR36520 (70 V) | design review |
 | F9 | open, Rev 2 | No hardware E-stop; the input follows the gate driver's enable | design review |
 | F10 | explained | September's 98 mΩ winding resistance was dead-time error plus supply leads | 14 |
 | F11 | measured | +5 V carries ~100 mV of light-load ripple from its own converter | 1 |
@@ -296,7 +296,7 @@ torque current, but cannot track it under load on this ~9 µH motor: the bridge'
 | DRV8323 VDS monitor | 0.13 V ≈ 48 A cold, ≈ 30 A hot | Datasheet: 4 µs deglitch plus turn-off (not measured) | Short circuit |
 | Firmware bus limits | Over / under-voltage, 36 V / 22 V saved for the 30 V bench | Every control period | Supply faults, braking |
 | Heartbeat watchdog | 500 ms | 501 ms measured | Lost control link |
-| SMCJ51CA TVS | Breakdown ≥ 56.7 V, clamps at up to 82.4 V | Nanoseconds | Transients, **but clamps above the 65 V absolute maximum of the DRV8323 and LMR36520** |
+| SMCJ51CA TVS | Breakdown ≥ 56.7 V, clamps at up to 82.4 V | Nanoseconds | Transients, **but clamps above the absolute maximum of the DRV8323 (65 V) and the LMR36520 (70 V)** |
 | E-stop | None on Rev 1 | — | The supply switch was the E-stop |
 
 ## Decisions from the session
@@ -317,11 +317,11 @@ torque current, but cannot track it under load on this ~9 µH motor: the bridge'
 
 | Priority | Change | Why |
 |---|---|---|
-| High | Bus protection that clamps below 65 V (TVS with a lower clamp, or an active clamp) | SMCJ51CA clamps at up to 82 V, above the DRV8323 and LMR36520 ratings |
+| High | Bus protection that clamps below 65 V (TVS with a lower clamp, or an active clamp) | SMCJ51CA clamps at up to 82 V, above the DRV8323 (65 V) and LMR36520 (70 V) absolute maximums |
 | High | Braking resistor or active bus clamp sized for the joint's energy | Braking |
 | High | Current-sense outputs routed so both ADCs sample together, none second in a sequence | Phase C at high duty |
 | High | Hardware E-stop input independent of the gate driver's enable | Rev 1 has none |
-| High | Bulk capacitors with a verified ripple rating (≈ 8 A RMS at 10 A per phase), or polymer parts | Rev 1 electrolytics not checked against it |
+| High | Bulk capacitors with a verified ripple rating: 6.5 A RMS worst case at the 10 A RMS design target (calculated, 0.65 × phase current), ≈ 8 A with 20 % margin | Rev 1 has 3 polymer parts rated 2.5 A each at 100 kHz where the sizing called for 5; ripple not measured |
 | Medium | Phase C shunt sense pins wired the same way as A and B | SPC/SNC swapped on Rev 1; firmware flips the sign |
 | Medium | Review phase C's commutation loop against A and B | Phase C rings harder |
 | Medium | Low-inductance shunt layout, Kelvin sensing, input filter | −4.6 V on the shunt pins |

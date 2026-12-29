@@ -7,7 +7,7 @@ Designator,Footprint,Quantity,Value,LCSC Part #,Description
 "C25,C26,C27,C42",0402,4,2n2 X7R 50V,C77022,50V 2.2nF X7R 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
 "C28,C29",0402,2,12pF 50V C0G,C1547,50V 12pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
 "C30,C68",0603,2,47n X7R 100V,C469624,100V 47nF X7R 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
-"C34,C37,C39",CP_Radial_D10.0mm_P5.00mm,3,100uF 100V,C42371899,100uF 100V Aluminum Electrolytic Capacitors - Radial ROHS (verify ESR/ripple spec before ordering)
+"C34,C37,C39",CP_Radial_D10.0mm_P5.00mm,3,100uF 100V,C42371899,100uF 100V Aluminum Polymer Capacitors - Radial ROHS (35 mOhm / 2.5 A at 100 kHz)
 "C73,C74,C75,C76",0603,4,1n X7R 1kV,C696365,1kV 1nF X7R 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
 D1,D_SMC_TVS,1,SMCJ51CA,C151288,"SMC Bidirectional TVS Diode, 51V, 1500W, Alternate KiCAD Library"
 "D4,D7",TVS_PESD2CANFD24V-UX,2,PESD2CANFD24V-K,C5278878,ESD Suppressor Diode TVS Bi-Dir 24V 42Vc Automotive 3-Pin SC-70 T/R

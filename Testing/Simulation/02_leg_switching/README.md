@@ -7,7 +7,6 @@
 |---|---|
 | `02_leg_switching.asc` | The schematic: bus, ceramics, C38, HS/LS ISC030 with lead inductances, DRV8323 gate drive, RC snubbers, 3 mΩ shunt, phase current, two probe models (SW, GL) |
 | `02_leg_switching.plt` | Zoomed on 9.8-10.6 µs (the first edge). Top: V(SW) true and as the scope shows it. Middle: VGS low/high, GL on the scope. Bottom: shunt node, phase current. For the second edge, zoom to 29.8-30.6 µs |
-| `plot_02_leg_switching.py` | Rebuilds `results/fig02_leg_switching.png` (the two hard edges side by side) |
 | `results/02_leg_switching.log` | `.meas` results |
 
 **Reference results**

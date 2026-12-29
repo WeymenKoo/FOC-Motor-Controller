@@ -7,7 +7,6 @@
 |---|---|
 | `03_standstill_csa.asc` | The schematic: supply/leads/bus caps → three legs (top) → MN601-S windings (below) → CSA A/B (right); MCU carrier, PI and PWM logic (left) |
 | `03_standstill_csa.plt` | Last two periods. Top: phase currents. Middle: SOA, FILTER_SOA, FILTER_SOB. Bottom: SW_A and the carrier (×30) |
-| `plot_03_standstill_csa.py` | Rebuilds `results/fig03_standstill_csa.png` (with the ADC sample instants marked) |
 | `results/03_standstill_csa.log` | `.meas` results |
 
 **Reference results**

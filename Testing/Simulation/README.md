@@ -1,5 +1,7 @@
 # FOC Motor Controller Rev 1: LTspice bench-correlation suite
 
+> **Written in October; partly superseded by the 22 November bench day.** The 98 mΩ phase resistance used here is wrong: the winding measures 17.97 mΩ (4-wire, [`BENCH.md`](../../BENCH.md) test 14). The bulk capacitors are polymer parts (35 mΩ at 100 kHz), so the 0.03 Ω ESR case is the one that applies. Deck 02's −2.5 V undershoot was −7.8 to −10 V on the bench.
+
 Three simulations of the Rev 1 board on the bench supply (**KA3005P, 30 V / 5 A**) with the **T-Motor MN601-S**. Each one predicts a waveform you can capture on the **Rigol DHO804**, and where it helps, a number you can read on the **EEVblog BM235**. The suite deliberately leaves out anything the bench can't reproduce: IDRIVE sweeps, thermal, loop-inductance sweeps, the ISR budget. See "Not simulated" below.
 
 Each schematic is wired as a person would draw it. Net labels are used only for ground and to name a wire for `.meas` or for a behavioural source. Every sheet carries:
@@ -17,13 +19,10 @@ Built and run with **LTspice 26.0.2 (macOS)**. The generator netlisted every `.a
 Simulation/
 ├── 01_hot_plug/         ┐  each folder:  <name>.asc          schematic
 ├── 02_leg_switching/    │                <name>.plt          waveform layout (loads automatically after Run)
-├── 03_standstill_csa/   ┘                plot_<name>.py      rebuilds results/fig*.png from the .raw
-│                                         results/            reference .log, figure, layout preview
+├── 03_standstill_csa/   ┘                results/            reference .log, figure, layout preview
 │                                         README.md           question, numbers, bench procedure
 ├── lib/ISC030N10NM6_fit.lib   MOSFET model (behavioural VDMOS fit, see Models)
-├── common/ltspice_raw.py      .raw reader used by the plot scripts
-├── measurements_summary.txt   all .meas results in one place
-└── tools/                     generator: build_decks.py (schematics), write_plots.py (.plt), ascgen.py, ltrun.sh, meas.py
+└── measurements_summary.txt   all .meas results in one place
 ```
 
 | Folder | Question | Analysis | Runtime |
@@ -36,9 +35,8 @@ Simulation/
 1. Open `<folder>/<name>.asc` in LTspice and press **Run**. Keep `lib/` where it is (decks use `.include ../lib/...`).
 2. The waveform window opens with the `.plt` layout. To isolate one step: right-click → *Select Steps*. **LTspice runs `.step list` values in ascending order**, so step numbers follow the sorted list (noted on each sheet).
 3. Read the numbers in **View → SPICE Error Log**. Every number below comes from a `.meas`, not a cursor.
-4. `python3 <folder>/plot_<name>.py` (numpy + matplotlib) rebuilds `results/fig*.png`.
 
-To change something, edit the `.param` line on the sheet (see its HOW TO EDIT box). Or edit `tools/build_decks.py` and run `python3 tools/build_decks.py`, which regenerates and re-checks every schematic.
+To change something, edit the `.param` line on the sheet (see its HOW TO EDIT box).
 
 ## Motor and board values used
 
@@ -52,7 +50,7 @@ To change something, edit the `.param` line on the sheet (see its HOW TO EDIT bo
 | CSA | G = 20, VREF/2 bias, 600 ns settling to 1 % | `p_csa_gain`, DRV8323 datasheet |
 | Shunt, CSA filter | 3 mΩ; 56 Ω + 2.2 nF to the ADC | R22/R27/R32; R13-15, C25-27 |
 | Snubbers | 3.9 Ω + 2.2 nF across each FET | R23/C35, C36/R24 (per leg) |
-| Bus capacitance | 3 × 100 µF electrolytic, 12 × 4.7 µF/100 V X7R, 5 × 100 nF, SMCJ51CA | +VPROT net |
+| Bus capacitance | 3 × 100 µF polymer, 12 × 4.7 µF/100 V X7R, 5 × 100 nF, SMCJ51CA | +VPROT net |
 
 ## Reference results (LTspice 26.0.2)
 

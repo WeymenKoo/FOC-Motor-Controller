@@ -7,7 +7,6 @@
 |---|---|
 | `01_hot_plug.asc` | The schematic: supply → leads → board (+VPROT capacitors, D1, idle load, VBAT_SENSE divider), with the test description, HOW TO EDIT box and all directives |
 | `01_hot_plug.plt` | Top: V(VBUS) and the firmware's computed bus voltage. Bottom: lead current and D1 current |
-| `plot_01_hot_plug.py` | Rebuilds `results/fig01_hot_plug.png` |
 | `results/01_hot_plug.log` | `.meas` results from the reference run |
 
 Step order: 1 = ESR 0.03 Ω / 0.5 µH, 2 = 0.3 Ω / 0.5 µH, 3 = 0.03 Ω / 2 µH, 4 = 0.3 Ω / 2 µH.
