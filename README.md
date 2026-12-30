@@ -6,9 +6,23 @@ Single-axis FOC controller for one joint of a cat-scale biped. 70 × 70 mm, 6 la
 
 **Measured / not tested:** measured at 30 V and 10 A DC in one phase, sensorless, 3,000 rpm unloaded (22 Nov 2026). Not tested: 12S bus, 10 A RMS, shaft load, encoder, CAN-FD.
 
-<p align="center">
-  <img src="Documentation/images/photo_rev1_boards.jpg" width="640" alt="Two Rev 1 boards from the first JLCPCB run">
-</p>
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/board.jpg" alt="Assembled Rev 1 board on a dark desk"><br><sub>Rev 1</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/top-labelled.jpg" alt="Top side render with the main parts labelled"><br><sub>Top: bridge, driver, bulk caps</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/bottom-labelled.jpg" alt="Bottom side render with the main parts labelled"><br><sub>Bottom: encoder under the shaft</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/bench.jpg" alt="Rev 1 on the bench with the motor, a scope, a supply and a meter"><br><sub>Bench, 22 Nov 2026</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/test-upright.jpg" alt="Render of the board on its 3D-printed upright with the motor behind it"><br><sub>Test upright (render)</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/gui.jpg" alt="Spin control page of the bench GUI"><br><sub>FOCLINK, the bench GUI</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/layers.jpg" alt="Exploded view of the six copper layers"><br><sub>Six copper layers</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/signal-layers.jpg" alt="The four routing layers overlaid"><br><sub>Routing layers overlaid</sub></td>
+    <td width="33%" align="center"><img src="Documentation/images/gallery/layout.jpg" alt="Top and bottom layout with numbered call-outs"><br><sub>Layout, called out</sub></td>
+  </tr>
+</table>
 
 | | |
 |---|---|
@@ -66,8 +80,4 @@ I set the requirements, architecture, parts and limits, and signed off every res
 
 Hardware design files (`Hardware/`, `Documentation/`): [CERN-OHL-S-2.0](LICENSE). Scripts in `Testing/`: [MIT](LICENSE-MIT).
 
-<p align="center">
-  <img src="Documentation/images/layout_stack.jpg" width="100%" alt="Exploded view of the six copper layers">
-</p>
-
-<p align="center"><sub>Rendered from the KiCad board files. Not AI-generated.</sub></p>
+<p align="center"><sub>Board renders and layer views are made from the KiCad board files. Not AI-generated.</sub></p>
